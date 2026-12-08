@@ -33,7 +33,8 @@
 
 ## Next Immediate Step
 
-- Add frontend folder actions; only file actions are implemented so far
+- Add frontend actions for folders
+- Verify transfers with real R2 and MinIO accounts and test complete browser workflows, including error handling
 - Multipart uploads remain out of scope for the current implementation
 
 ## Conventions
