@@ -41,3 +41,19 @@ export async function listFiles({ account, folder, search, ordering, next, signa
   })
   return data
 }
+
+export async function createFolder(account, parent, name) {
+  await api.post('/api/files/folders/', { storage_account: account, parent, name })
+}
+
+export async function renameFolder(id, name) {
+  await api.patch(`/api/files/folders/${encodeURIComponent(id)}/`, { name })
+}
+
+export async function moveFolder(id, parent) {
+  await api.patch(`/api/files/folders/${encodeURIComponent(id)}/`, { parent })
+}
+
+export async function deleteFolder(id) {
+  await api.delete(`/api/files/folders/${encodeURIComponent(id)}/`)
+}

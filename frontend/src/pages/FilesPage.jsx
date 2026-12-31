@@ -14,6 +14,7 @@ import { uploadFile, uploadErrorMessage } from '@/api/uploads'
 import { createUploadQueue, MAX_UPLOAD_SIZE } from '@/lib/uploadQueue'
 import { UploadPanel } from '@/components/UploadPanel'
 import { FileRow } from '@/components/FileRow'
+import { FolderActions } from '@/components/FolderActions'
 
 function LoadingRows() {
   return (
@@ -152,13 +153,14 @@ function FolderBrowser({ account, accountName, folder, folderLink, queue }) {
         </ol>
       </nav>
 
-      <div className="mt-6 flex items-center gap-2">
+      <div className="mt-6 flex flex-wrap items-center gap-2">
         <div className="relative w-full sm:max-w-sm">
           <SearchIcon className="absolute left-3 top-3 size-4 text-zinc-400" aria-hidden="true" />
           <Input type="search" aria-label="Search files in this folder" placeholder="Search files in this folder" value={search} onChange={(event) => setSearch(event.target.value)} className="h-10 rounded-xl bg-white pl-9" />
         </div>
         {search && <Button variant="ghost" onClick={() => setSearch('')}>Clear</Button>}
-        <Button className="ml-auto" onClick={open} disabled={!ancestorsQuery.isSuccess}>Upload</Button>
+        <FolderActions account={account} parent={folder} disabled={!ancestorsQuery.isSuccess} />
+        <Button onClick={open} disabled={!ancestorsQuery.isSuccess}>Upload</Button>
       </div>
 
       <section {...getRootProps()} aria-label="Files and folders" aria-busy={loading || search !== debouncedSearch} className={`mt-5 overflow-hidden rounded-2xl border bg-white shadow-sm ${isDragActive ? 'border-emerald-600 ring-2 ring-emerald-500' : 'border-zinc-200'}`}>
@@ -182,7 +184,8 @@ function FolderBrowser({ account, accountName, folder, folderLink, queue }) {
                   {folders.map((item) => (
                     <tr key={`folder-${item.id}`} className="hover:bg-zinc-50">
                       <td className="px-5 py-4"><Link to={folderLink(item.id)} className="flex items-center gap-3 rounded font-medium hover:underline focus-visible:outline-2"><FolderIcon className="size-5 shrink-0 text-emerald-700" aria-hidden="true" /><span className="break-all">{item.name}</span></Link></td>
-                      <td className="px-5 py-4 text-zinc-500">—</td><td className="px-5 py-4 text-zinc-500">Folder</td><td className="px-5 py-4 text-zinc-500">—</td><td />
+                      <td className="px-5 py-4 text-zinc-500">—</td><td className="px-5 py-4 text-zinc-500">Folder</td><td className="px-5 py-4 text-zinc-500">—</td>
+                      <td className="px-3 py-4"><FolderActions account={account} parent={folder} folder={item} href={folderLink(item.id)} /></td>
                     </tr>
                   ))}
                   {files.map((file) => (
