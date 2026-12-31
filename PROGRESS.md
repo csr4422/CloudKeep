@@ -23,17 +23,18 @@
 - Open/download URLs are fetched only on click; Open creates its blank tab synchronously and closes it on failure; Download uses a hidden anchor
 - Rename validates non-empty names up to 255 characters and displays backend field errors; Move lazily loads folders within the same account and disables the current folder as a destination
 - Delete requires confirmation naming the file; successful deletion removes the row, while backend failures show a toast and retain it
+- Folder actions include creation at root and in subfolders, Open, Rename, Move and confirmed recursive Delete. The shared destination picker blocks moves into the source subtree.
 
 ## Validation and Current State
 
 - Frontend lint and production build pass; Vite reports a bundle-size warning
 - Upload queue tests: `cd frontend && node --test src/lib/uploadQueue.test.js`
 - Mocked HTTP/browser checks passed for uploads, navigation, and file actions, including exact upload headers, rename field errors, lazy folder selection, failed-delete retention, and blank-tab cleanup
+- Mocked Chrome checks passed for folder payloads, validation, cancellation, deletion failures, breadcrumb refresh, file moves and long folder names on mobile
 - Real-provider end-to-end validation remains outstanding
 
 ## Next Immediate Step
 
-- Add frontend actions for folders
 - Verify transfers with real R2 and MinIO accounts and test complete browser workflows, including error handling
 - Multipart uploads remain out of scope for the current implementation
 
