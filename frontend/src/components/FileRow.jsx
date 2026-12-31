@@ -1,51 +1,16 @@
 import { useId, useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { FileIcon, FolderIcon, MoreHorizontalIcon } from 'lucide-react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { FileIcon, MoreHorizontalIcon } from 'lucide-react'
 import { toast } from 'sonner'
-import { deleteFile, getFileDownloadUrl, listFolders, moveFile, renameFile } from '@/api/files'
+import { deleteFile, getFileDownloadUrl, moveFile, renameFile } from '@/api/files'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-
-function errorMessage(error) {
-  const data = error.response?.data
-  if (error.response?.status === 400 && data && typeof data === 'object') {
-    return Object.values(data).flat().join(' ') || 'The request was rejected.'
-  }
-  return 'Could not complete this action. Please try again.'
-}
-
-function FolderPicker({ account, currentFolder, pending, onMove }) {
-  const [path, setPath] = useState([])
-  const target = path.at(-1)?.id ?? null
-  const query = useQuery({
-    queryKey: ['folders', account, target == null ? null : String(target)],
-    queryFn: ({ signal }) => listFolders({ account, folder: target, signal }),
-  })
-  const isCurrent = String(target ?? '') === String(currentFolder ?? '')
-  return (
-    <>
-      <nav aria-label="Destination folder" className="flex flex-wrap gap-1 text-sm">
-        <Button variant="ghost" disabled={pending} onClick={() => setPath([])}>Root</Button>
-        {path.map((folder, index) => <Button key={folder.id} variant="ghost" className="max-w-full truncate" disabled={pending} onClick={() => setPath(path.slice(0, index + 1))}>/ {folder.name}</Button>)}
-      </nav>
-      <div className="max-h-60 min-h-24 overflow-auto rounded-lg border p-2" aria-busy={query.isFetching}>
-        {query.isPending ? <p role="status" className="p-2 text-sm">Loading folders…</p> : query.isError ? (
-          <div role="alert" className="p-2"><p>Couldn’t load folders.</p><Button variant="outline" disabled={query.isFetching || pending} onClick={() => query.refetch()}>Try again</Button></div>
-        ) : query.data.length ? query.data.map((folder) => (
-          <Button key={folder.id} variant="ghost" className="h-auto w-full justify-start py-2 text-left whitespace-normal" disabled={pending} onClick={() => setPath([...path, folder])}>
-            <FolderIcon aria-hidden="true" /><span className="break-all">{folder.name}</span>
-          </Button>
-        )) : <p className="p-2 text-sm text-zinc-500">No subfolders.</p>}
-      </div>
-      <p className="text-sm text-zinc-500">{isCurrent ? 'This is the file’s current folder. Choose another destination.' : `Destination: ${path.at(-1)?.name || 'Root'}`}</p>
-      <Button disabled={pending || isCurrent || !query.isSuccess} onClick={() => onMove(target)}>{pending ? 'Moving…' : 'Move here'}</Button>
-    </>
-  )
-}
+import { FolderPicker } from '@/components/FolderPicker'
+import { errorMessage } from '@/lib/actionError'
 
 export function FileRow({ file, account, size, date }) {
   const queryClient = useQueryClient()
@@ -164,7 +129,7 @@ export function FileRow({ file, account, size, date }) {
             <div className="space-y-2"><Label htmlFor={nameId}>File name</Label><Input id={nameId} value={name} disabled={pending} onChange={(event) => { setName(event.target.value); setNameError('') }} aria-invalid={Boolean(nameError)} aria-describedby={nameError ? `${nameId}-error` : undefined} autoFocus />{nameError && <p id={`${nameId}-error`} role="alert" className="text-sm text-red-700">{nameError}</p>}</div>
             <DialogFooter><Button type="button" variant="outline" disabled={pending} onClick={() => setDialog(null)}>Cancel</Button><Button type="submit" disabled={pending}>{pending ? 'Saving…' : 'Save'}</Button></DialogFooter>
           </form>}
-          {dialog === 'move' && <FolderPicker account={account} currentFolder={file.folder} pending={pending} onMove={(value) => mutation.mutate({ action: 'move', value })} />}
+          {dialog === 'move' && <FolderPicker account={account} currentFolder={file.folder} pending={pending} onCancel={() => setDialog(null)} onMove={(value) => mutation.mutate({ action: 'move', value })} />}
         </DialogContent>
       </Dialog>
       <AlertDialog open={dialog === 'delete'} onOpenChange={(open) => { if (!open && !pending) setDialog(null) }}>
